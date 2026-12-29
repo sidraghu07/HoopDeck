@@ -4,9 +4,10 @@ import Shuffle from "@/components/Shuffle/Shuffle";
 import HomeGallery from "@/components/HomeGallery";
 import { getPlayers } from "@/lib/api";
 import { PlayerSeasonCard } from "@/lib/types";
+import { currentNbaSeason, currentWnbaSeason } from "@/lib/seasons";
 import styles from "./page.module.css";
 
-const FEATURED_SEASON: Record<string, string> = { NBA: "2025-26", WNBA: "2026" };
+const FEATURED_SEASON: Record<string, string> = { NBA: currentNbaSeason(), WNBA: currentWnbaSeason() };
 const GALLERY_SIZE = 8;
 const MIN_OVERALL = 80;
 

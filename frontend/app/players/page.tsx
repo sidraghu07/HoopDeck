@@ -2,8 +2,9 @@ import { redirect } from "next/navigation";
 import { getPlayers } from "@/lib/api";
 import { CareerCard, PlayerSeasonCard } from "@/lib/types";
 import PlayersExplorer from "@/components/PlayersExplorer";
+import { currentNbaSeason, currentWnbaSeason } from "@/lib/seasons";
 
-const DEFAULT_SEASON: Record<string, string> = { NBA: "2025-26", WNBA: "2026" };
+const DEFAULT_SEASON: Record<string, string> = { NBA: currentNbaSeason(), WNBA: currentWnbaSeason() };
 const LEAGUES = ["NBA", "WNBA"];
 
 interface PageProps {

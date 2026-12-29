@@ -29,6 +29,7 @@ import {
 } from "@/lib/api";
 import { CareerCard, PlayerSeason, PlayerSeasonCard, PlayerStatRow, TeamStatRow, TeamListItem } from "@/lib/types";
 import { PLAYER_STAT_GROUPS, TEAM_STAT_GROUPS, StatGroup, findStatDef } from "@/lib/statCatalog";
+import { currentNbaStartYear, nbaSeasonLabel, currentWnbaYear } from "@/lib/seasons";
 import PlayerCard from "./PlayerCard";
 import styles from "./ChartBuilder.module.css";
 
@@ -41,15 +42,15 @@ const MAX_TREND_ENTITIES = COLORS.length;
 
 function nbaSeasonList(): string[] {
   const seasons: string[] = [];
-  for (let y = 2025; y >= 1996; y--) {
-    seasons.push(`${y}-${String((y + 1) % 100).padStart(2, "0")}`);
+  for (let y = currentNbaStartYear(); y >= 1996; y--) {
+    seasons.push(nbaSeasonLabel(y));
   }
   return seasons;
 }
 
 function wnbaSeasonList(): string[] {
   const seasons: string[] = [];
-  for (let y = 2026; y >= 1997; y--) {
+  for (let y = currentWnbaYear(); y >= 1997; y--) {
     seasons.push(String(y));
   }
   return seasons;
