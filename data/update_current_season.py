@@ -18,8 +18,19 @@ PHASE_MONTHS = {
 }
 
 
+NBA_ROLLOVER_MONTH = 10
+NBA_ROLLOVER_DAY = 27
+
+
+def _nba_before_rollover(today: datetime.date) -> bool:
+    return today.month == NBA_ROLLOVER_MONTH and today.day < NBA_ROLLOVER_DAY
+
+
 def current_nba_season(today: datetime.date) -> str:
-    start_year = today.year if today.month >= 10 else today.year - 1
+    rolled = today.month > NBA_ROLLOVER_MONTH or (
+        today.month == NBA_ROLLOVER_MONTH and today.day >= NBA_ROLLOVER_DAY
+    )
+    start_year = today.year if rolled else today.year - 1
     return f"{start_year}-{(start_year + 1) % 100:02d}"
 
 
@@ -28,6 +39,8 @@ def current_wnba_season(today: datetime.date) -> str:
 
 
 def season_phase(league: str, today: datetime.date) -> str:
+    if league == "NBA" and _nba_before_rollover(today):
+        return OFFSEASON
     months = PHASE_MONTHS[league]
     if today.month in months[REGULAR_SEASON]:
         return REGULAR_SEASON
