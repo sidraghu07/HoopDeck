@@ -213,7 +213,12 @@ def _recompute_tiers(df: pd.DataFrame) -> pd.DataFrame:
         elig_idx = group.index[eligible]
         if len(elig_idx) == 0:
             continue
-        e = group.loc[elig_idx]
+        e = group.loc[elig_idx].copy()
+        for c in ["PIE", "NET_RATING", "TS_PCT", "USG_PCT", "AST_PCT", "STL", "BLK",
+                  "AST_TO", "E_TOV_PCT", "PCT_UAST_FGM", "CLUTCH_PLUS_MINUS"]:
+            if c in e.columns:
+                e[c] = e[c].replace([np.inf, -np.inf], np.nan)
+                e[c] = e[c].fillna(e[c].median()).fillna(0.0)
 
         impact = (
             _zscore(e["PIE"])              * 0.22

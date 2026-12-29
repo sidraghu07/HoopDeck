@@ -18,3 +18,5 @@ data/output/*
 !data/output/lineup_model_wnba.json
 
 .DS_Store
+
+.env.local
