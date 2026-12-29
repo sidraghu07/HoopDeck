@@ -207,3 +207,23 @@ def team_fit_verdict(position: dict, timeline: dict, picks: dict) -> dict:
         "verdict": verdict,
         "reason": reason,
     }
+
+
+def fairness_verdict(overall_out: list[int], overall_in: list[int], threshold: int = 5) -> dict:
+    avg_sent = sum(overall_out) / len(overall_out) if overall_out else 0.0
+    avg_received = sum(overall_in) / len(overall_in) if overall_in else 0.0
+    diff = avg_received - avg_sent
+
+    if diff > threshold:
+        verdict = "favorable"
+    elif diff < -threshold:
+        verdict = "unfavorable"
+    else:
+        verdict = "fair"
+
+    return {
+        "avg_sent": round(avg_sent, 1),
+        "avg_received": round(avg_received, 1),
+        "diff": round(diff, 1),
+        "verdict": verdict,
+    }

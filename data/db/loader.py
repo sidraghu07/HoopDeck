@@ -57,25 +57,6 @@ def load_team_rosters(rosters_df, database_url: str) -> None:
     print(f"  ✓ Loaded {len(rosters_df):,} roster rows into Postgres")
 
 
-def load_player_salaries(salaries_df, database_url: str) -> None:
-    print("\nLoading player_salaries into Postgres…")
-    leagues = salaries_df["LEAGUE"].unique().tolist() if "LEAGUE" in salaries_df.columns else ["NBA"]
-    with psycopg.connect(database_url) as conn:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM player_salaries WHERE league = ANY(%(leagues)s)", {"leagues": leagues})
-            with cur.copy(
-                "COPY player_salaries (player_id, league, season, team, salary, source) FROM STDIN"
-            ) as copy:
-                for row in salaries_df.itertuples(index=False):
-                    league = getattr(row, "LEAGUE", "NBA")
-                    copy.write_row((
-                        int(row.PLAYER_ID), league, row.SEASON, row.TEAM,
-                        int(row.SALARY), row.SOURCE,
-                    ))
-        conn.commit()
-    print(f"  ✓ Loaded {len(salaries_df):,} salary rows into Postgres")
-
-
 def load_team_seasons(teams_df, database_url: str) -> None:
     print("\nLoading team_seasons into Postgres…")
     leagues = teams_df["LEAGUE"].unique().tolist() if "LEAGUE" in teams_df.columns else ["NBA"]

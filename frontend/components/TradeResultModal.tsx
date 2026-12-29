@@ -1,6 +1,6 @@
 "use client";
 
-import { TeamFit, TradeFairness, TradeLegality, TradeResult, TradeSideResult, TradeVerdict } from "@/lib/types";
+import { TeamFit, TradeFairness, TradeResult, TradeSideResult, TradeTeamVerdict } from "@/lib/types";
 import styles from "./TradeResultModal.module.css";
 
 const FAIRNESS_LABEL: Record<TradeFairness["verdict"], string> = {
@@ -56,12 +56,12 @@ function SideCard({
   team,
   before,
   after,
-  legality,
+  verdict,
 }: {
   team: string;
   before: TradeSideResult;
   after: TradeSideResult;
-  legality: TradeLegality;
+  verdict: TradeTeamVerdict;
 }) {
   const winDelta = after.predicted_win_pct - before.predicted_win_pct;
   const netDelta = after.predicted_net_rating - before.predicted_net_rating;
@@ -71,9 +71,9 @@ function SideCard({
     <div className={styles.sideCard}>
       <div className={styles.sideHeader}>
         <div className={styles.sideTeam}>{team}</div>
-        <FairnessBadge fairness={legality.fairness} />
+        <FairnessBadge fairness={verdict.fairness} />
       </div>
-      <TeamFitSection teamFit={legality.team_fit} />
+      <TeamFitSection teamFit={verdict.team_fit} />
       <div className={styles.sideRow}>
         <div className={styles.sideCol}>
           <span className={styles.sideLabel}>BEFORE</span>
@@ -107,31 +107,6 @@ function SideCard({
   );
 }
 
-function VerdictBanner({ verdict, teamA, teamB }: { verdict: TradeVerdict; teamA: string; teamB: string }) {
-  const bannerClass =
-    verdict.cba_legal === null ? styles.bannerNeutral : verdict.cba_legal ? styles.bannerLegal : styles.bannerIllegal;
-  const headline =
-    verdict.cba_legal === null
-      ? "CBA legality not evaluated for this league"
-      : verdict.cba_legal
-        ? "Trade is CBA-legal for both teams"
-        : "Trade would be rejected — CBA violation";
-
-  return (
-    <div className={`${styles.verdictBanner} ${bannerClass}`}>
-      <div className={styles.verdictHeadline}>{headline}</div>
-      <div className={styles.verdictReasons}>
-        <div>
-          <strong>{teamA}:</strong> {verdict.team_a.reason}
-        </div>
-        <div>
-          <strong>{teamB}:</strong> {verdict.team_b.reason}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function TradeResultModal({ result, onClose }: { result: TradeResult; onClose: () => void }) {
   const { from_a, from_b } = result.picks_exchanged;
 
@@ -145,8 +120,6 @@ export default function TradeResultModal({ result, onClose }: { result: TradeRes
           </button>
         </div>
 
-        <VerdictBanner verdict={result.verdict} teamA={result.team_a.team} teamB={result.team_b.team} />
-
         <div className={styles.note}>
           Impact modeled on each team&apos;s top-5 talent (auto-selected by rating), not full 15-man depth.
         </div>
@@ -156,13 +129,13 @@ export default function TradeResultModal({ result, onClose }: { result: TradeRes
             team={result.team_a.team}
             before={result.team_a.before}
             after={result.team_a.after}
-            legality={result.verdict.team_a}
+            verdict={result.verdict.team_a}
           />
           <SideCard
             team={result.team_b.team}
             before={result.team_b.before}
             after={result.team_b.after}
-            legality={result.verdict.team_b}
+            verdict={result.verdict.team_b}
           />
         </div>
 

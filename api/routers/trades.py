@@ -2,10 +2,9 @@ from fastapi import APIRouter, HTTPException
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
-from api.cba_rules import evaluate_trade_legality, fairness_verdict, unknown_legality
 from api.db import pool
 from api.lineup_engine import MODELS, assign_minutes, predict, roster_features
-from api.team_fit import pick_capital, position_fit, team_fit_verdict, team_timeline
+from api.team_fit import fairness_verdict, pick_capital, position_fit, team_fit_verdict, team_timeline
 
 router = APIRouter()
 
@@ -71,48 +70,6 @@ def _evaluate(league: str, pool_rows: dict[int, dict]) -> dict:
             for r in ranked
         ],
     }
-
-
-def _team_payroll(cur, league: str, team: str) -> int | None:
-    cur.execute(
-        "SELECT SUM(ps.salary) AS payroll, COUNT(ps.salary) AS n "
-        "FROM team_rosters tr JOIN player_salaries ps "
-        "ON tr.player_id = ps.player_id AND tr.league = ps.league "
-        "WHERE tr.league = %(league)s AND tr.team = %(team)s",
-        {"league": league, "team": team},
-    )
-    row = cur.fetchone()
-    if not row or not row["n"]:
-        return None
-    return int(row["payroll"])
-
-
-def _player_salaries(cur, league: str, player_ids: list[int]) -> dict[int, int]:
-    if not player_ids:
-        return {}
-    cur.execute(
-        "SELECT player_id, salary FROM player_salaries WHERE league = %(league)s AND player_id = ANY(%(ids)s)",
-        {"league": league, "ids": player_ids},
-    )
-    return {r["player_id"]: r["salary"] for r in cur.fetchall()}
-
-
-def _legality_for_team(cur, league: str, team: str, outgoing_ids: list[int], incoming_ids: list[int]) -> dict:
-    if league != "NBA":
-        return unknown_legality("CBA legality gate is NBA-only (basketball-reference has no WNBA contracts data).")
-
-    payroll = _team_payroll(cur, league, team)
-    if payroll is None:
-        return unknown_legality(f"No salary data on file for {team}'s roster.")
-
-    salaries = _player_salaries(cur, league, outgoing_ids + incoming_ids)
-    missing = [pid for pid in outgoing_ids + incoming_ids if pid not in salaries]
-    if missing:
-        return unknown_legality(f"Missing salary data for player_id(s) {missing} involved in this trade.")
-
-    outgoing = sum(salaries[pid] for pid in outgoing_ids)
-    incoming = sum(salaries[pid] for pid in incoming_ids)
-    return evaluate_trade_legality(payroll, outgoing, incoming)
 
 
 def _team_seasons_history(cur, league: str, team: str, seasons: int = TIMELINE_LOOKBACK_SEASONS) -> tuple[list[dict], list[float]]:
@@ -181,13 +138,6 @@ def simulate_trade(request: TradeRequest):
             picks_from_a = _fetch_picks(cur, league, request.picks_from_a, request.team_a)
             picks_from_b = _fetch_picks(cur, league, request.picks_from_b, request.team_b)
 
-            legality_a = _legality_for_team(
-                cur, league, request.team_a, request.players_from_a, request.players_from_b
-            )
-            legality_b = _legality_for_team(
-                cur, league, request.team_b, request.players_from_b, request.players_from_a
-            )
-
             history_a, league_pool_a = _team_seasons_history(cur, league, request.team_a)
             history_b, league_pool_b = _team_seasons_history(cur, league, request.team_b)
 
@@ -212,15 +162,9 @@ def simulate_trade(request: TradeRequest):
     team_fit_a = team_fit_verdict(posfit_a, timeline_a, picks_a)
     team_fit_b = team_fit_verdict(posfit_b, timeline_b, picks_b)
 
-    if legality_a["legal"] is None or legality_b["legal"] is None:
-        cba_legal = None
-    else:
-        cba_legal = legality_a["legal"] and legality_b["legal"]
-
     verdict = {
-        "cba_legal": cba_legal,
-        "team_a": {**legality_a, "fairness": fairness_a, "team_fit": team_fit_a},
-        "team_b": {**legality_b, "fairness": fairness_b, "team_fit": team_fit_b},
+        "team_a": {"fairness": fairness_a, "team_fit": team_fit_a},
+        "team_b": {"fairness": fairness_b, "team_fit": team_fit_b},
     }
 
     before_a = _evaluate(league, roster_a)

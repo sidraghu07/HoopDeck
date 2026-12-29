@@ -31,8 +31,7 @@ HEADERS = {
 }
 
 # stats.nba.com blocks requests from GitHub Actions' runner IPs (every team times out
-# in CI, works fine locally), so rosters are scraped from basketball-reference instead,
-# same as data/update_player_salaries.py.
+# in CI, works fine locally), so rosters are scraped from basketball-reference instead.
 BREF_ABBREV = {"PHX": "PHO", "CHA": "CHO", "BKN": "BRK"}
 
 

@@ -310,21 +310,14 @@ export interface TeamFit {
   reason: string;
 }
 
-export interface TradeLegality {
-  tier: "below_cap" | "under_first_apron" | "under_second_apron" | "over_second_apron" | "unknown";
-  legal: boolean | null;
-  outgoing: number | null;
-  incoming: number | null;
-  limit: number | null;
-  reason: string;
+export interface TradeTeamVerdict {
   fairness: TradeFairness;
   team_fit: TeamFit;
 }
 
 export interface TradeVerdict {
-  cba_legal: boolean | null;
-  team_a: TradeLegality;
-  team_b: TradeLegality;
+  team_a: TradeTeamVerdict;
+  team_b: TradeTeamVerdict;
 }
 
 export interface TradeResult {

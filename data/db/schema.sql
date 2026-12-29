@@ -249,17 +249,3 @@ CREATE TABLE IF NOT EXISTS draft_picks (
 
 CREATE INDEX IF NOT EXISTS idx_draft_picks_owner ON draft_picks (league, current_owner);
 CREATE INDEX IF NOT EXISTS idx_draft_picks_year  ON draft_picks (league, draft_year);
-
-CREATE TABLE IF NOT EXISTS player_salaries (
-    player_id     INTEGER NOT NULL,
-    league        TEXT NOT NULL,
-    season        TEXT NOT NULL,
-    team          TEXT NOT NULL,
-    salary        BIGINT NOT NULL,
-    source        TEXT NOT NULL,
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-
-    PRIMARY KEY (league, player_id, season)
-);
-
-CREATE INDEX IF NOT EXISTS idx_player_salaries_team ON player_salaries (league, team, season);

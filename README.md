@@ -1,6 +1,6 @@
 # HoopDeck
 
-HoopDeck is a basketball analytics app for exploring NBA and WNBA players. It renders pixelated player cards with computed ratings and shot charts, and offers a lineup simulator and a trade machine that predicts on-court impact and checks trades against NBA CBA salary-cap rules.
+HoopDeck is a basketball analytics app for exploring NBA and WNBA players. It renders pixelated player cards with computed ratings and shot charts, and offers a lineup simulator and a trade machine that predicts on-court impact of player and draft-pick trades.
 
 Live app: https://hoop-deck.vercel.app
 
@@ -9,7 +9,6 @@ Live app: https://hoop-deck.vercel.app
 - **Player cards** — browse and search NBA/WNBA players by season, team, tier, and position, with per-game and advanced stats, shot-zone heat maps, and computed ratings (overall, scoring, playmaking, defense, impact).
 - **Lineup simulator** — build a five-player lineup and get a predicted net rating, win percentage, and record from a Ridge regression model trained on historical roster composition.
 - **Trade machine** — propose trades between two teams, including draft picks, and see:
-  - CBA legality (salary matching, cap/tax/apron rules)
   - a fairness verdict based on player value
   - team fit (position needs, timeline, draft capital impact)
   - predicted lineup impact before and after the trade
@@ -33,10 +32,10 @@ Live app: https://hoop-deck.vercel.app
 ## Project structure
 
 ```
-api/          FastAPI backend (routers, trade/lineup engines, CBA rules, DB access)
+api/          FastAPI backend (routers, trade/lineup engines, DB access)
 frontend/     Next.js frontend (players, lineups, trades, charts)
 data/         Scripts that scrape stats, build ratings, and load Postgres
-.github/      Scheduled workflows that keep stats/rosters/salaries current
+.github/      Scheduled workflows that keep stats and rosters current
 ```
 
 ## Local development
@@ -76,7 +75,7 @@ uv run python data/build_card_data.py
 uv run python data/fit_lineup_model.py
 ```
 
-Set `LEAGUE=NBA` or `LEAGUE=WNBA` to control which league a script runs against. Scheduled GitHub Actions workflows keep production data fresh (daily stat refresh, roster updates every four hours, periodic salary updates).
+Set `LEAGUE=NBA` or `LEAGUE=WNBA` to control which league a script runs against. Scheduled GitHub Actions workflows keep production data fresh (daily stat refresh and roster updates every four hours).
 
 ## Deployment
 
